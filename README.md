@@ -2,9 +2,7 @@
 
 **Vertical:** Multi-Agent Collaboration
 
-RelayAid is an emergency supply coordination dashboard for flood response in the
-fictional **Marrow Creek Valley**. It demonstrates four cooperating agents that
-turn simulated incident data into reviewed, human-approved delivery proposals.
+RelayAid is an emergency supply coordination dashboard for flood response in the fictional **Marrow Creek Valley**. It demonstrates four cooperating agents that turn simulated incident data into reviewed, human-approved delivery proposals.
 
 > **All weather, vehicle, inventory, and map data is simulated seed data.**
 > Nothing connects to real orders, dispatch systems, or live feeds.
@@ -18,68 +16,53 @@ turn simulated incident data into reviewed, human-approved delivery proposals.
 | Route Safety | `src/agents/routeSafety.ts` | Evaluates every depot→community leg. Closed and high-risk routes are always rejected. |
 | Dispatch Coordinator | `src/agents/dispatchCoordinator.ts` | Combines the results into proposed deliveries. Respects vehicle capacity/availability, releases stranded stock and rematches once, and reports unmet demand. |
 
-Decision logic is deterministic and inspectable — every proposal carries a
-plain-language explanation generated from the same validated numbers.
+Decision logic is deterministic and inspectable — every proposal carries a plain-language explanation generated from the same validated numbers.
 
 ## Running the app
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev
 ```
 
 ## Checks
 
 ```bash
-npm test           # vitest: route-closure and allocation-limit checks
-npm run lint       # oxlint
-npm run build      # typecheck + production build
-npm run preview    # serve the production build
+npm test
+npm run lint
+npm run build
+npm run preview
 ```
 
 ## Demo flow
 
 1. Open the dashboard — Stage 1 shows the initial flood with all routes open.
-2. Review **Proposed deliveries**: each card explains route, vehicle, load, and risk.
-3. Click **Approve delivery** on any proposal — nothing is marked approved
-   automatically, and nothing is dispatched.
-4. Click **Advance scenario** to move to Stage 2 (river surge: Riverside Depot
-   floods, floodplain routes become high risk) and then Stage 3 (Cedar Bridge
-   closes, Dune Crossing demand rises, a feed goes stale).
+2. Review proposed deliveries.
+3. Click **Approve delivery** to approve a proposal locally.
+4. Click **Advance scenario** to progress through the simulated flood stages.
 5. Watch routes, allocations, the agent timeline, and unmet demand update.
-6. **Restart scenario** returns to Stage 1. The agent timeline accumulates
-   across stages.
+6. **Restart scenario** returns to Stage 1.
 
 ## Optional Gemini explanations
 
-A small local helper can narrate the validated results with Gemini. It is
-strictly optional — the demo works fully without it.
+A local helper can narrate validated results with Gemini. It is strictly optional.
 
 ```bash
-cp .env.example .env   # then put a real key in GEMINI_API_KEY
-npm run explain        # helper on http://localhost:8787
-npm run dev            # in another terminal
+cp .env.example .env
+npm run explain
 ```
 
-In the dashboard, click **Request AI summary**. The key is read only by the
-Node server from its environment; it is never sent to or embedded in the
-browser. If the key is missing or Gemini is unavailable, the UI shows a clear
-fallback and the rule-based explanations remain authoritative — generated text
-never overrides validated route or allocation results.
+The Gemini key is read by the Node server from its environment and is never embedded in the browser.
 
 ## Assumptions & limitations
 
-- Single-day, single-valley fictional scenario; needs and stock are static
-  seed data mutated only by scenario stages.
-- Vehicles make at most one trip per stage; there is no routing optimization
-  beyond "approved route with lowest risk, then shortest distance".
-- Deliveries are proposals only — approval is local UI state, not a dispatch.
-- The SVG map is schematic, not geographic; no external map services are used.
-- Gemini narration is cosmetic; all numbers come from the deterministic agents.
+- Single-day, single-valley fictional scenario.
+- Vehicles make at most one trip per stage.
+- Deliveries are proposals only.
+- The SVG map is schematic, not geographic.
+- Gemini narration is cosmetic; all numbers come from deterministic agents.
 
 ## Security
 
-- `.env` and `.env.*` are git-ignored; only `.env.example` (placeholder names)
-  is committed. No secrets are in the repo.
-- The helper server binds to localhost and only proxies a read-only narration
-  request; it performs no actions.
+- `.env` and `.env.*` are git-ignored; only `.env.example` is committed.
+- The helper server binds to localhost and performs read-only narration requests.
